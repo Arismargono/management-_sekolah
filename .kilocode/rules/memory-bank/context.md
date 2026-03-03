@@ -24,6 +24,7 @@ School Management Application for SMA Negeri 6 Surakarta has been built with all
   - Achievement management (student achievements with levels)
   - Agenda management (school events)
   - Backup and Restore functionality
+  - Import templates for all data types (Guru, Karyawan, Siswa, Kelas)
 - [x] **Android-responsive design** with mobile-friendly UI
 
 ## Current Structure
