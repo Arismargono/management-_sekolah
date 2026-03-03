@@ -102,6 +102,8 @@ export default function Home() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [formData, setFormData] = useState<any>({});
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importType, setImportType] = useState<string>("");
 
   const isAdmin = userRole === "admin";
 
@@ -167,6 +169,64 @@ export default function Home() {
           }
         } catch {
           alert("File backup tidak valid!");
+        }
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const data = JSON.parse(event.target?.result as string);
+          // Expected format: Array of objects or object with data array
+          const importData = Array.isArray(data) ? data : (data.data || []);
+          
+          if (!Array.isArray(importData)) {
+            alert("Format file tidak valid!");
+            return;
+          }
+
+          switch (type) {
+            case "teacher":
+              const newTeachers = importData.map((item: any, index: number) => ({
+                ...item,
+                id: item.id || `${Date.now()}-${index}`,
+              }));
+              setTeachers([...teachers, ...newTeachers]);
+              alert(`Berhasil mengimpor ${newTeachers.length} data guru`);
+              break;
+            case "employee":
+              const newEmployees = importData.map((item: any, index: number) => ({
+                ...item,
+                id: item.id || `${Date.now()}-${index}`,
+              }));
+              setEmployees([...employees, ...newEmployees]);
+              alert(`Berhasil mengimpor ${newEmployees.length} data karyawan`);
+              break;
+            case "student":
+              const newStudents = importData.map((item: any, index: number) => ({
+                ...item,
+                id: item.id || `${Date.now()}-${index}`,
+              }));
+              setStudents([...students, ...newStudents]);
+              alert(`Berhasil mengimpor ${newStudents.length} data siswa`);
+              break;
+            case "class":
+              const newClasses = importData.map((item: any, index: number) => ({
+                ...item,
+                id: item.id || `${Date.now()}-${index}`,
+              }));
+              setClasses([...classes, ...newClasses]);
+              alert(`Berhasil mengimpor ${newClasses.length} data kelas`);
+              break;
+          }
+          setShowImportModal(false);
+        } catch {
+          alert("File tidak valid!");
         }
       };
       reader.readAsText(file);
@@ -344,9 +404,17 @@ export default function Home() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Data Guru</h2>
         {isAdmin && (
-          <button onClick={() => { setShowAddForm(true); setFormData({ nip: "", nama: "", jabatan: "", gol: "", status: "ASN", jenisKelamin: "Laki-laki", agama: "Islam", mataPelajaran: "" }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            + Tambah Guru
-          </button>
+          <div className="flex gap-2">
+            <label 
+              onClick={() => { setImportType("teacher"); setShowImportModal(true); }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
+            >
+              📥 Import
+            </label>
+            <button onClick={() => { setShowAddForm(true); setFormData({ nip: "", nama: "", jabatan: "", gol: "", status: "ASN", jenisKelamin: "Laki-laki", agama: "Islam", mataPelajaran: "" }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              + Tambah Guru
+            </button>
+          </div>
         )}
       </div>
       {showAddForm && renderForm("teacher")}
@@ -395,9 +463,17 @@ export default function Home() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Data Karyawan</h2>
         {isAdmin && (
-          <button onClick={() => { setShowAddForm(true); setFormData({ nama: "", nip: "", jabatan: "", gol: "", status: "PNS", jenisKelamin: "Laki-laki", agama: "Islam", statusAktif: true }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            + Tambah Karyawan
-          </button>
+          <div className="flex gap-2">
+            <label 
+              onClick={() => { setImportType("employee"); setShowImportModal(true); }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
+            >
+              📥 Import
+            </label>
+            <button onClick={() => { setShowAddForm(true); setFormData({ nama: "", nip: "", jabatan: "", gol: "", status: "PNS", jenisKelamin: "Laki-laki", agama: "Islam", statusAktif: true }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              + Tambah Karyawan
+            </button>
+          </div>
         )}
       </div>
       {showAddForm && renderForm("employee")}
@@ -446,9 +522,17 @@ export default function Home() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Data Siswa</h2>
         {isAdmin && (
-          <button onClick={() => { setShowAddForm(true); setFormData({ nis: "", namaSiswa: "", kelas: "" }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            + Tambah Siswa
-          </button>
+          <div className="flex gap-2">
+            <label 
+              onClick={() => { setImportType("student"); setShowImportModal(true); }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
+            >
+              📥 Import
+            </label>
+            <button onClick={() => { setShowAddForm(true); setFormData({ nis: "", namaSiswa: "", kelas: "" }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              + Tambah Siswa
+            </button>
+          </div>
         )}
       </div>
       {showAddForm && renderForm("student")}
@@ -487,9 +571,17 @@ export default function Home() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Data Kelas</h2>
         {isAdmin && (
-          <button onClick={() => { setShowAddForm(true); setFormData({ kelas: "", Jurusan: "IPA", kapasitas: 32, waliKelas: "" }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-            + Tambah Kelas
-          </button>
+          <div className="flex gap-2">
+            <label 
+              onClick={() => { setImportType("class"); setShowImportModal(true); }}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
+            >
+              📥 Import
+            </label>
+            <button onClick={() => { setShowAddForm(true); setFormData({ kelas: "", Jurusan: "IPA", kapasitas: 32, waliKelas: "" }); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              + Tambah Kelas
+            </button>
+          </div>
         )}
       </div>
       {showAddForm && renderForm("class")}
@@ -681,6 +773,126 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Import Templates Section */}
+      <div className="bg-white p-6 rounded-lg shadow">
+        <h3 className="text-lg font-semibold mb-4">Template Import Data</h3>
+        <p className="text-gray-600 mb-4">Unduh template dan import data guru, karyawan, siswa, atau kelas dari file JSON.</p>
+        
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="border rounded-lg p-4 text-center">
+            <div className="text-2xl mb-2">👨‍🏫</div>
+            <h4 className="font-medium mb-2">Data Guru</h4>
+            <div className="space-y-2">
+              <button 
+                onClick={() => {
+                  const template = [
+                    { nip: "123456789012345678", nama: "Contoh Guru", jabatan: "Guru", gol: "III/d", status: "ASN", jenisKelamin: "Laki-laki", agama: "Islam", mataPelajaran: "Matematika" }
+                  ];
+                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "template_guru.json";
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
+              >
+                Download Template
+              </button>
+              <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
+                Import Data
+                <input type="file" accept=".json" onChange={(e) => handleImport(e, "teacher")} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div className="border rounded-lg p-4 text-center">
+            <div className="text-2xl mb-2">👥</div>
+            <h4 className="font-medium mb-2">Data Karyawan</h4>
+            <div className="space-y-2">
+              <button 
+                onClick={() => {
+                  const template = [
+                    { nama: "Contoh Karyawan", nip: "123456789012345678", jabatan: "Tata Usaha", gol: "III/a", status: "PNS", jenisKelamin: "Laki-laki", agama: "Islam", statusAktif: true }
+                  ];
+                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "template_karyawan.json";
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
+              >
+                Download Template
+              </button>
+              <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
+                Import Data
+                <input type="file" accept=".json" onChange={(e) => handleImport(e, "employee")} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div className="border rounded-lg p-4 text-center">
+            <div className="text-2xl mb-2">🎓</div>
+            <h4 className="font-medium mb-2">Data Siswa</h4>
+            <div className="space-y-2">
+              <button 
+                onClick={() => {
+                  const template = [
+                    { nis: "12345", namaSiswa: "Contoh Siswa", kelas: "X IPA 1" }
+                  ];
+                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "template_siswa.json";
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
+              >
+                Download Template
+              </button>
+              <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
+                Import Data
+                <input type="file" accept=".json" onChange={(e) => handleImport(e, "student")} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div className="border rounded-lg p-4 text-center">
+            <div className="text-2xl mb-2">🏫</div>
+            <h4 className="font-medium mb-2">Data Kelas</h4>
+            <div className="space-y-2">
+              <button 
+                onClick={() => {
+                  const template = [
+                    { kelas: "X IPA 1", Jurusan: "IPA", kapasitas: 32, waliKelas: "" }
+                  ];
+                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "template_kelas.json";
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
+              >
+                Download Template
+              </button>
+              <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
+                Import Data
+                <input type="file" accept=".json" onChange={(e) => handleImport(e, "class")} className="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
         <h4 className="font-semibold text-yellow-800">ℹ️ Informasi Backup</h4>
         <ul className="text-sm text-yellow-700 mt-2 list-disc list-inside">
@@ -754,6 +966,40 @@ export default function Home() {
                 Login
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Import Modal */}
+      {showImportModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-bold">Import Data {importType === "teacher" ? "Guru" : importType === "employee" ? "Karyawan" : importType === "student" ? "Siswa" : "Kelas"}</h2>
+              <button onClick={() => setShowImportModal(false)} className="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+            <div className="space-y-4">
+              <div className="p-4 bg-blue-50 rounded-lg">
+                <h3 className="font-medium text-blue-800 mb-2">Cara Import:</h3>
+                <ol className="text-sm text-blue-700 list-decimal list-inside space-y-1">
+                  <li>Unduh template di menu Backup</li>
+                  <li>Isi data sesuai format template</li>
+                  <li>Upload file JSON yang sudah diisi</li>
+                </ol>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Pilih File JSON</label>
+                <input 
+                  type="file" 
+                  accept=".json" 
+                  onChange={(e) => handleImport(e, importType)} 
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <button onClick={() => setShowImportModal(false)} className="w-full py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 font-medium">
+                Tutup
+              </button>
+            </div>
           </div>
         </div>
       )}
