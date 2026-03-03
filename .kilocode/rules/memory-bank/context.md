@@ -26,6 +26,7 @@ School Management Application for SMA Negeri 6 Surakarta has been built with all
   - Backup and Restore functionality
   - Import templates for all data types (Guru, Karyawan, Siswa, Kelas)
 - [x] **Android-responsive design** with mobile-friendly UI
+- [x] **Fixed template buttons** - moved to data pages for easier access
 
 ## Current Structure
 
