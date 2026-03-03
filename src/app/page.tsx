@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import * as XLSX from "xlsx";
 import {
   Teacher,
   Employee,
@@ -79,6 +80,14 @@ type TabType = "dashboard" | "teachers" | "employees" | "students" | "classes" |
 // Utility function for generating IDs - placed outside component
 const generateId = (): string => {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
+};
+
+// Utility function to download Excel template
+const downloadExcelTemplate = (data: any[], filename: string) => {
+  const worksheet = XLSX.utils.json_to_sheet(data);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Data");
+  XLSX.writeFile(workbook, filename);
 };
 
 export default function Home() {
@@ -178,58 +187,117 @@ export default function Home() {
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>, type: string) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        try {
-          const data = JSON.parse(event.target?.result as string);
-          // Expected format: Array of objects or object with data array
-          const importData = Array.isArray(data) ? data : (data.data || []);
-          
-          if (!Array.isArray(importData)) {
-            alert("Format file tidak valid!");
-            return;
+      // Check file extension before reading
+      if (file.name.endsWith(".xlsx") || file.name.endsWith(".xls")) {
+        // Excel file - read as ArrayBuffer
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = new Uint8Array(event.target?.result as ArrayBuffer);
+            const workbook = XLSX.read(data, { type: "array" });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const importData: any[] = XLSX.utils.sheet_to_json(worksheet);
+            
+            if (!importData || importData.length === 0) {
+              alert("File Excel kosong atau tidak valid!");
+              return;
+            }
+            
+            switch (type) {
+              case "teacher":
+                const newTeachers = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setTeachers([...teachers, ...newTeachers]);
+                alert(`Berhasil mengimpor ${newTeachers.length} data guru`);
+                break;
+              case "employee":
+                const newEmployees = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setEmployees([...employees, ...newEmployees]);
+                alert(`Berhasil mengimpor ${newEmployees.length} data karyawan`);
+                break;
+              case "student":
+                const newStudents = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setStudents([...students, ...newStudents]);
+                alert(`Berhasil mengimpor ${newStudents.length} data siswa`);
+                break;
+              case "class":
+                const newClasses = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setClasses([...classes, ...newClasses]);
+                alert(`Berhasil mengimpor ${newClasses.length} data kelas`);
+                break;
+            }
+            setShowImportModal(false);
+          } catch {
+            alert("File Excel tidak valid!");
           }
-
-          switch (type) {
-            case "teacher":
-              const newTeachers = importData.map((item: any, index: number) => ({
-                ...item,
-                id: item.id || `${Date.now()}-${index}`,
-              }));
-              setTeachers([...teachers, ...newTeachers]);
-              alert(`Berhasil mengimpor ${newTeachers.length} data guru`);
-              break;
-            case "employee":
-              const newEmployees = importData.map((item: any, index: number) => ({
-                ...item,
-                id: item.id || `${Date.now()}-${index}`,
-              }));
-              setEmployees([...employees, ...newEmployees]);
-              alert(`Berhasil mengimpor ${newEmployees.length} data karyawan`);
-              break;
-            case "student":
-              const newStudents = importData.map((item: any, index: number) => ({
-                ...item,
-                id: item.id || `${Date.now()}-${index}`,
-              }));
-              setStudents([...students, ...newStudents]);
-              alert(`Berhasil mengimpor ${newStudents.length} data siswa`);
-              break;
-            case "class":
-              const newClasses = importData.map((item: any, index: number) => ({
-                ...item,
-                id: item.id || `${Date.now()}-${index}`,
-              }));
-              setClasses([...classes, ...newClasses]);
-              alert(`Berhasil mengimpor ${newClasses.length} data kelas`);
-              break;
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        // JSON file - read as text
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target?.result as string);
+            const importData = Array.isArray(data) ? data : (data.data || []);
+            
+            if (!Array.isArray(importData)) {
+              alert("Format file tidak valid!");
+              return;
+            }
+            
+            switch (type) {
+              case "teacher":
+                const newTeachers = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setTeachers([...teachers, ...newTeachers]);
+                alert(`Berhasil mengimpor ${newTeachers.length} data guru`);
+                break;
+              case "employee":
+                const newEmployees = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setEmployees([...employees, ...newEmployees]);
+                alert(`Berhasil mengimpor ${newEmployees.length} data karyawan`);
+                break;
+              case "student":
+                const newStudents = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setStudents([...students, ...newStudents]);
+                alert(`Berhasil mengimpor ${newStudents.length} data siswa`);
+                break;
+              case "class":
+                const newClasses = importData.map((item: any, index: number) => ({
+                  ...item,
+                  id: item.id || `${Date.now()}-${index}`,
+                }));
+                setClasses([...classes, ...newClasses]);
+                alert(`Berhasil mengimpor ${newClasses.length} data kelas`);
+                break;
+            }
+            setShowImportModal(false);
+          } catch {
+            alert("File JSON tidak valid!");
           }
-          setShowImportModal(false);
-        } catch {
-          alert("File tidak valid!");
-        }
-      };
-      reader.readAsText(file);
+        };
+        reader.readAsText(file);
+      }
     }
   };
 
@@ -410,13 +478,7 @@ export default function Home() {
                 const template = [
                   { nip: "123456789012345678", nama: "Contoh Guru", jabatan: "Guru", gol: "III/d", status: "ASN", jenisKelamin: "Laki-laki", agama: "Islam", mataPelajaran: "Matematika" }
                 ];
-                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "template_guru.json";
-                a.click();
-                URL.revokeObjectURL(url);
+                downloadExcelTemplate(template, "template_guru.xlsx");
               }}
               className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
             >
@@ -486,13 +548,7 @@ export default function Home() {
                 const template = [
                   { nama: "Contoh Karyawan", nip: "123456789012345678", jabatan: "Tata Usaha", gol: "III/a", status: "PNS", jenisKelamin: "Laki-laki", agama: "Islam", statusAktif: true }
                 ];
-                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "template_karyawan.json";
-                a.click();
-                URL.revokeObjectURL(url);
+                downloadExcelTemplate(template, "template_karyawan.xlsx");
               }}
               className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
             >
@@ -562,13 +618,7 @@ export default function Home() {
                 const template = [
                   { nis: "12345", namaSiswa: "Contoh Siswa", kelas: "X IPA 1" }
                 ];
-                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "template_siswa.json";
-                a.click();
-                URL.revokeObjectURL(url);
+                downloadExcelTemplate(template, "template_siswa.xlsx");
               }}
               className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
             >
@@ -628,13 +678,7 @@ export default function Home() {
                 const template = [
                   { kelas: "X IPA 1", Jurusan: "IPA", kapasitas: 32, waliKelas: "" }
                 ];
-                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "template_kelas.json";
-                a.click();
-                URL.revokeObjectURL(url);
+                downloadExcelTemplate(template, "template_kelas.xlsx");
               }}
               className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
             >
@@ -856,13 +900,7 @@ export default function Home() {
                   const template = [
                     { nip: "123456789012345678", nama: "Contoh Guru", jabatan: "Guru", gol: "III/d", status: "ASN", jenisKelamin: "Laki-laki", agama: "Islam", mataPelajaran: "Matematika" }
                   ];
-                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "template_guru.json";
-                  a.click();
-                  URL.revokeObjectURL(url);
+                  downloadExcelTemplate(template, "template_guru.xlsx");
                 }}
                 className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
               >
@@ -870,7 +908,7 @@ export default function Home() {
               </button>
               <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
                 Import Data
-                <input type="file" accept=".json" onChange={(e) => handleImport(e, "teacher")} className="hidden" />
+                <input type="file" accept=".json,.xlsx,.xls" onChange={(e) => handleImport(e, "teacher")} className="hidden" />
               </label>
             </div>
           </div>
@@ -884,13 +922,7 @@ export default function Home() {
                   const template = [
                     { nama: "Contoh Karyawan", nip: "123456789012345678", jabatan: "Tata Usaha", gol: "III/a", status: "PNS", jenisKelamin: "Laki-laki", agama: "Islam", statusAktif: true }
                   ];
-                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "template_karyawan.json";
-                  a.click();
-                  URL.revokeObjectURL(url);
+                  downloadExcelTemplate(template, "template_karyawan.xlsx");
                 }}
                 className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
               >
@@ -898,7 +930,7 @@ export default function Home() {
               </button>
               <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
                 Import Data
-                <input type="file" accept=".json" onChange={(e) => handleImport(e, "employee")} className="hidden" />
+                <input type="file" accept=".json,.xlsx,.xls" onChange={(e) => handleImport(e, "employee")} className="hidden" />
               </label>
             </div>
           </div>
@@ -912,13 +944,7 @@ export default function Home() {
                   const template = [
                     { nis: "12345", namaSiswa: "Contoh Siswa", kelas: "X IPA 1" }
                   ];
-                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "template_siswa.json";
-                  a.click();
-                  URL.revokeObjectURL(url);
+                  downloadExcelTemplate(template, "template_siswa.xlsx");
                 }}
                 className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
               >
@@ -926,7 +952,7 @@ export default function Home() {
               </button>
               <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
                 Import Data
-                <input type="file" accept=".json" onChange={(e) => handleImport(e, "student")} className="hidden" />
+                <input type="file" accept=".json,.xlsx,.xls" onChange={(e) => handleImport(e, "student")} className="hidden" />
               </label>
             </div>
           </div>
@@ -940,13 +966,7 @@ export default function Home() {
                   const template = [
                     { kelas: "X IPA 1", Jurusan: "IPA", kapasitas: 32, waliKelas: "" }
                   ];
-                  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "template_kelas.json";
-                  a.click();
-                  URL.revokeObjectURL(url);
+                  downloadExcelTemplate(template, "template_kelas.xlsx");
                 }}
                 className="w-full px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
               >
@@ -954,7 +974,7 @@ export default function Home() {
               </button>
               <label className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm cursor-pointer block">
                 Import Data
-                <input type="file" accept=".json" onChange={(e) => handleImport(e, "class")} className="hidden" />
+                <input type="file" accept=".json,.xlsx,.xls" onChange={(e) => handleImport(e, "class")} className="hidden" />
               </label>
             </div>
           </div>
@@ -1059,7 +1079,7 @@ export default function Home() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">Pilih File JSON</label>
                 <input 
                   type="file" 
-                  accept=".json" 
+                  accept=".json,.xlsx,.xls" 
                   onChange={(e) => handleImport(e, importType)} 
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
