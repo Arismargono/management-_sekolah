@@ -405,6 +405,23 @@ export default function Home() {
         <h2 className="text-2xl font-bold">Data Guru</h2>
         {isAdmin && (
           <div className="flex gap-2">
+            <button 
+              onClick={() => {
+                const template = [
+                  { nip: "123456789012345678", nama: "Contoh Guru", jabatan: "Guru", gol: "III/d", status: "ASN", jenisKelamin: "Laki-laki", agama: "Islam", mataPelajaran: "Matematika" }
+                ];
+                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "template_guru.json";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+            >
+              📄 Template
+            </button>
             <label 
               onClick={() => { setImportType("teacher"); setShowImportModal(true); }}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
@@ -464,6 +481,23 @@ export default function Home() {
         <h2 className="text-2xl font-bold">Data Karyawan</h2>
         {isAdmin && (
           <div className="flex gap-2">
+            <button 
+              onClick={() => {
+                const template = [
+                  { nama: "Contoh Karyawan", nip: "123456789012345678", jabatan: "Tata Usaha", gol: "III/a", status: "PNS", jenisKelamin: "Laki-laki", agama: "Islam", statusAktif: true }
+                ];
+                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "template_karyawan.json";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+            >
+              📄 Template
+            </button>
             <label 
               onClick={() => { setImportType("employee"); setShowImportModal(true); }}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
@@ -523,6 +557,23 @@ export default function Home() {
         <h2 className="text-2xl font-bold">Data Siswa</h2>
         {isAdmin && (
           <div className="flex gap-2">
+            <button 
+              onClick={() => {
+                const template = [
+                  { nis: "12345", namaSiswa: "Contoh Siswa", kelas: "X IPA 1" }
+                ];
+                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "template_siswa.json";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+            >
+              📄 Template
+            </button>
             <label 
               onClick={() => { setImportType("student"); setShowImportModal(true); }}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
@@ -572,6 +623,23 @@ export default function Home() {
         <h2 className="text-2xl font-bold">Data Kelas</h2>
         {isAdmin && (
           <div className="flex gap-2">
+            <button 
+              onClick={() => {
+                const template = [
+                  { kelas: "X IPA 1", Jurusan: "IPA", kapasitas: 32, waliKelas: "" }
+                ];
+                const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "template_kelas.json";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+            >
+              📄 Template
+            </button>
             <label 
               onClick={() => { setImportType("class"); setShowImportModal(true); }}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer"
