@@ -27,6 +27,7 @@ School Management Application for SMA Negeri 6 Surakarta has been built with all
   - Import templates for all data types (Guru, Karyawan, Siswa, Kelas)
 - [x] **Android-responsive design** with mobile-friendly UI
 - [x] **Fixed template buttons** - moved to data pages for easier access
+- [x] **Excel template support** - templates now download as .xlsx files, import supports both JSON and Excel
 
 ## Current Structure
 
@@ -93,6 +94,8 @@ bun lint
 |------|---------|
 | Initial | Base Next.js template created |
 | 2026-03-03 | Complete School Management System implementation |
+| 2026-03-03 | Fixed template buttons - added to each data page for easier access |
+| 2026-03-03 | Added Excel template support - templates download as .xlsx, import supports both JSON and Excel |
 
 ## Pending Improvements
 
